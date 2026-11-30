@@ -1,32 +1,43 @@
 package com.example.geomtria.repos;
 
-
 import com.example.geomtria.models.User;
+import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import java.util.HashMap;
-import java.util.Map;
-
 @Repository
-public class UserRepoImpl implements UserRepo{
+public class UserRepoImpl implements UserRepo {
 
-    public UserRepoImpl() {
-        save(new User("Bill", "bill", "12345"));
-        save(new User("Tom", "tom", "abcde"));
-        save(new User("miguel", "miguel", "olakease"));
+    private final JdbcTemplate jdbcTemplate;
+
+    public UserRepoImpl(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
     }
-
-    private final Map<String, User> users = new HashMap<>();
 
     @Override
     public void save(User user) {
-        users.put(user.getUsername(), user);
+        jdbcTemplate.update(
+                "INSERT INTO usuari (name, username, password) VALUES (?, ?, ?)",
+                user.getName(),
+                user.getUsername(),
+                user.getPassword()
+        );
     }
 
     @Override
     public User findByUsername(String username) {
-        return users.get(username);
+        try {
+            return jdbcTemplate.queryForObject(
+                    "SELECT name, username, password FROM usuari WHERE username = ?",
+                    (rs, rowNum) -> new User(
+                            rs.getString("name"),
+                            rs.getString("username"),
+                            rs.getString("password")
+                    ),
+                    username
+            );
+        } catch (EmptyResultDataAccessException e) {
+            return null;
+        }
     }
-
-
 }
