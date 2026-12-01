@@ -50,6 +50,7 @@ public class EditarDibuixController {
         }
 
         model.addAttribute("dibuix", dibuix);
+        model.addAttribute("versions", dibuixService.llistarVersions(id));
         return "editarDibuix";
     }
 

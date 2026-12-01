@@ -3,44 +3,64 @@ package com.example.geomtria.controllers;
 import com.example.geomtria.models.Dibuix;
 import com.example.geomtria.services.DibuixService;
 import jakarta.servlet.http.HttpSession;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
+
 @Controller
 public class VeureDibuixController {
 
-    @Autowired
-    DibuixService dibuixService;
+    private final DibuixService dibuixService;
+
+    public VeureDibuixController(DibuixService dibuixService) {
+        this.dibuixService = dibuixService;
+    }
 
     @GetMapping("/dibuixos/{id}/veureDibuix")
     public String veureDibuix(
             @PathVariable("id") Long id,
+            @RequestParam(name = "versio", required = false) Long versioId,
             HttpSession session,
             Model model) {
 
         String username = (String) session.getAttribute("username");
+
         if (username == null) {
             return "redirect:/login";
         }
 
         Dibuix dibuix = dibuixService.cercarPerId(id);
+
         if (dibuix == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
 
-        if (!dibuix.isMostrar()) {
+        boolean propietari =
+                username.equals(dibuix.getUsernamePropietari());
+
+        if (!propietari && !dibuix.isMostrar()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
 
-        if (username.equals(dibuix.getUsernamePropietari())) {
-            return "redirect:/dibuixos/" + id + "/editar";
+        model.addAttribute(
+                "versions", dibuixService.llistarVersions(id)
+        );
+
+        if (versioId != null) {
+            dibuix.setFigures(
+                    dibuixService.carregarFiguresVersio(id, versioId)
+            );
         }
 
         model.addAttribute("dibuix", dibuix);
+        model.addAttribute("nomUsuari", dibuix.getUsernamePropietari());
+        model.addAttribute("versioSeleccionada", versioId);
+        model.addAttribute("propietari", propietari);
+
         return "veureDibuix";
     }
 }

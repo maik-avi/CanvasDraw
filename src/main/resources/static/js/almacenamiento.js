@@ -4,7 +4,8 @@ function obtenerClaveDibujo() {
     return "drawing-" + JSON.stringify([
         elemento.dataset.propietari,
         elemento.dataset.id,
-        elemento.dataset.creacio
+        elemento.dataset.creacio,
+        elemento.dataset.modificacio
     ]);
 }
 

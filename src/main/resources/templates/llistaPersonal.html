@@ -60,6 +60,10 @@
                         </p>
                     </div>
                     <div class="card-actions">
+                        <a class="text-link"
+                           th:href="@{/dibuixos/{id}/veureDibuix(id=${dibuix.id})}">
+                            Ver
+                        </a>
                         <a class="text-link" th:href="@{/dibuixos/{id}/editar(id=${dibuix.id})}">Obrir l’editor <span aria-hidden="true">↗</span></a>
                         <form th:action="@{/dibuixos/{id}/eliminar(id=${dibuix.id})}" method="post">
                             <button class="button button-delete" type="submit">Eliminar</button>

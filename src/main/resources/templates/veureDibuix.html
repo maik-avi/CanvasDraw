@@ -45,9 +45,73 @@
                     <a class="text-link" th:href="@{/crearCanvas}">Crea el teu dibuix <span aria-hidden="true">↗</span></a>
                 </div>
             </section>
-            <form id="guardarDibuix" th:action="@{/dibuixos/{id}/guardar(id=${dibuix.id})}" method="post">
-                <input type="hidden" id="drawing" name="drawing" value="[]">
-            </form>
+            <section class="panel history-panel">
+                <div class="panel-heading">
+                    <h2>Versions guardades</h2>
+                </div>
+
+                <p th:if="${versioSeleccionada == null}">
+                    Estas veient la versio actual.
+                </p>
+
+                <th:block th:each="versio, estat : ${versions}">
+                    <p th:if="${versio.id == versioSeleccionada}"
+                       th:text="|Estas veient la versio ${#lists.size(versions) - estat.index}.|">
+                    </p>
+                </th:block>
+
+                <a class="text-link"
+                   th:href="@{/dibuixos/{id}/veureDibuix(id=${dibuix.id})}">
+                    Veure versio actual
+                </a>
+
+                <p th:if="${#lists.isEmpty(versions)}">
+                    Encara no hi ha versions guardades.
+                </p>
+
+                <ul class="history-list">
+                    <li th:each="versio, estat : ${versions}">
+                        <a th:href="@{/dibuixos/{id}/veureDibuix(id=${dibuix.id}, versio=${versio.id})}">
+                            <strong th:text="|Versio ${#lists.size(versions) - estat.index} — |">
+                            </strong>
+
+                            <span th:text="${#temporals.format(versio.dataVersio, 'dd/MM/yyyy HH:mm:ss.SSS')}"></span>
+
+                            <span th:if="${versio.id == versioSeleccionada}">(seleccionada)</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <form th:action="@{/dibuixos/{id}/copiar(id=${dibuix.id})}"
+                      method="post">
+
+                    <input th:if="${versioSeleccionada != null}" type="hidden" name="versio" th:value="${versioSeleccionada}">
+
+                    <button class="button button-primary"
+                            type="submit"
+                            th:text="${versioSeleccionada != null} ? 'Copiar aquesta versio i editar' : 'Copiar dibuix actual i editar'">
+                    </button>
+                </form>
+
+                <form th:if="${propietari and versioSeleccionada != null}"
+                      th:action="@{/dibuixos/{id}/recuperarVersio(id=${dibuix.id})}"
+                      method="post">
+
+                    <input type="hidden"
+                           name="versio"
+                           th:value="${versioSeleccionada}">
+
+                    <button class="button button-secondary" type="submit">
+                        Recuperar aquesta versio sobre l'original
+                    </button>
+                </form>
+
+                <a class="button button-secondary"
+                   th:if="${propietari}"
+                   th:href="@{/dibuixos/{id}/editar(id=${dibuix.id})}">
+                    Editar original (versio actual)
+                </a>
+            </section>
         </main>
         <script id="drawingData" type="application/json" th:inline="javascript">
             /*[[${dibuix.figures}]]*/ []

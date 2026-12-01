@@ -2,6 +2,7 @@ package com.example.geomtria.services;
 
 
 import com.example.geomtria.dto.DibuixPublic;
+import com.example.geomtria.models.DibuixVersio;
 import com.example.geomtria.repos.DibuixRepo;
 import com.example.geomtria.repos.UserRepo;
 import com.example.geomtria.models.Dibuix;
@@ -9,6 +10,7 @@ import com.example.geomtria.models.Figura;
 import com.example.geomtria.models.User;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
@@ -90,5 +92,71 @@ public class DibuixService {
         }
 
         dibuixRepo.deleteById(id);
+    }
+
+    public List<DibuixVersio> llistarVersions(Long dibuixId) {
+        return dibuixRepo.findVersionsByDibuixId(dibuixId);
+    }
+
+    public List<Figura> carregarFiguresVersio(Long dibuixId, Long versioId) {
+        List<Figura> figures = dibuixRepo.findFiguresByVersion(dibuixId, versioId);
+
+        if (figures == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+
+        return figures;
+    }
+
+    public Dibuix copiarDibuix(Long dibuixId, Long versioId, String username) {
+
+        Dibuix original = dibuixRepo.findById(dibuixId);
+
+        if (original == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+
+        boolean propietari = username.equals(original.getUsernamePropietari());
+
+        if (!propietari && !original.isMostrar()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+
+        List<Figura> figures;
+
+        if (versioId == null) {
+            figures = original.getFigures();
+        } else {
+            figures = carregarFiguresVersio(dibuixId, versioId);
+        }
+
+        String nomCopia = original.getNom();
+
+        Dibuix copia = new Dibuix(nomCopia + " (copia)", username, original.getAmplada(), original.getAlcada());
+
+        copia.setFigures(figures);
+        copia.setMostrar(false);
+
+        dibuixRepo.save(copia);
+
+        return copia;
+    }
+
+    @Transactional
+    public void recuperarDibuix(Long dibuixId, Long versioId, String username) {
+
+        Dibuix dibuix = dibuixRepo.findById(dibuixId);
+
+        if (dibuix == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+
+        if (!username.equals(dibuix.getUsernamePropietari())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+
+        List<Figura> figures = carregarFiguresVersio(dibuixId, versioId);
+
+        desarFigures(dibuix, figures, dibuix.isMostrar());
     }
 }

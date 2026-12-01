@@ -4,6 +4,8 @@ package com.example.geomtria.repos;
 import com.example.geomtria.models.Dibuix;
 import org.springframework.stereotype.Repository;
 import java.util.*;
+import com.example.geomtria.models.DibuixVersio;
+import com.example.geomtria.models.Figura;
 
 @Repository
 public interface DibuixRepo {
@@ -17,4 +19,8 @@ public interface DibuixRepo {
     List<Dibuix> findAll();
 
     void deleteById(Long id);
+
+    List<DibuixVersio> findVersionsByDibuixId(Long dibuixId);
+
+    List<Figura> findFiguresByVersion(Long dibuixId, Long versioId);
 }

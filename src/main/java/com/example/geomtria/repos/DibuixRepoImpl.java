@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 import org.springframework.transaction.annotation.Transactional;
+import com.example.geomtria.models.DibuixVersio;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -30,9 +31,14 @@ public class DibuixRepoImpl implements DibuixRepo{
     }
 
     @Override
+    @Transactional
     public void save(Dibuix dibuix) {
 
         String figuresJson = jsonMapper.writeValueAsString(dibuix.getFigures());
+
+        if (dibuix.getId() != null) {
+            guardarVersionInicialSiFalta(dibuix.getId());
+        }
 
         if (dibuix.getId() == null) {
             String sql = """
@@ -86,13 +92,15 @@ public class DibuixRepoImpl implements DibuixRepo{
                     dibuix.getId()
             );
         }
+
+        guardarVersion(dibuix, figuresJson);
     }
 
     @Override
     public Dibuix findById(Long id) {
         try {
             return jdbcTemplate.queryForObject(
-                    "SELECT * FROM dibuix WHERE id = ?",
+                    "SELECT * FROM dibuix WHERE id = ? AND eliminat = FALSE",
                     this::mapDibuix,
                     id
             );
@@ -106,7 +114,7 @@ public class DibuixRepoImpl implements DibuixRepo{
         return jdbcTemplate.query(
                 """
                 SELECT * FROM dibuix
-                WHERE username_propietari = ?
+                WHERE username_propietari = ? AND eliminat = FALSE
                 ORDER BY data_modificacio DESC, id DESC
                 """,
                 this::mapDibuix,
@@ -125,7 +133,7 @@ public class DibuixRepoImpl implements DibuixRepo{
     @Override
     public void deleteById(Long id) {
         jdbcTemplate.update(
-                "DELETE FROM dibuix WHERE id = ?",
+                "UPDATE dibuix SET eliminat = TRUE WHERE id = ?",
                 id
         );
     }
@@ -158,5 +166,65 @@ public class DibuixRepoImpl implements DibuixRepo{
         dibuix.setFigures(figures);
 
         return dibuix;
+    }
+
+    private void guardarVersion(Dibuix dibuix, String figuresJson) {
+        jdbcTemplate.update(
+                """
+                INSERT INTO dibuix_versio (dibuix_id, data_versio, figures)
+                VALUES (?, ?, ?)""",
+                dibuix.getId(),
+                Timestamp.valueOf(dibuix.getDataModificacio()),
+                figuresJson
+        );
+    }
+
+    private void guardarVersionInicialSiFalta(Long dibuixId) {
+        jdbcTemplate.update(
+                """
+                    INSERT INTO dibuix_versio (dibuix_id, data_versio, figures)
+                    SELECT d.id, d.data_modificacio, d.figures
+                    FROM dibuix d
+                    WHERE d.id = ?
+                        AND NOT EXISTS (
+                            SELECT 1
+                            FROM dibuix_versio v
+                            WHERE v.dibuix_id = d.id)""", dibuixId);
+    }
+
+    @Override
+    public List<DibuixVersio> findVersionsByDibuixId(Long dibuixId) {
+        return jdbcTemplate.query(
+                """
+                        SELECT id, data_versio
+                        FROM dibuix_versio
+                        WHERE dibuix_id = ?
+                        ORDER BY id DESC
+                        """, (rs, rowNum) -> new DibuixVersio(
+                                rs.getLong("id"),
+                        rs.getTimestamp("data_versio").toLocalDateTime()
+                ),
+                dibuixId
+        );
+    }
+
+    @Override
+    public List<Figura> findFiguresByVersion(Long dibuixId, Long versioId) {
+        try {
+            return jdbcTemplate.queryForObject(
+                    """
+                        SELECT figures
+                        FROM dibuix_versio
+                        WHERE dibuix_id = ? AND id = ?
+                        """, (rs, rowNum) -> jsonMapper.readValue(
+                            rs.getString("figures"),
+                            new TypeReference<List<Figura>>() {}
+                    ),
+                    dibuixId,
+                    versioId
+            );
+        } catch (EmptyResultDataAccessException e) {
+            return null;
+        }
     }
 }

@@ -43,6 +43,21 @@ const camposEdicion = [
 ];
 
 let idFiguraSeleccionada = null;
+const idsSeleccionados = new Set();
+
+function seleccionarFigura(id, conShift) {
+    if (!conShift) {
+        idsSeleccionados.clear();
+    }
+
+    if (idsSeleccionados.has(id)) {
+        idsSeleccionados.delete(id);
+    } else {
+        idsSeleccionados.add(id);
+    }
+
+    actualizarLista();
+}
 
 const listaHistorial = document.getElementById("historialCambios");
 const historialCambios = [];
@@ -189,6 +204,7 @@ function actualizarLista() {
 
     for (const figura of figures) {
         const item = document.createElement("li");
+        item.classList.toggle("figura-seleccionada", idsSeleccionados.has(figura.id));
 
         const nombre = document.createElement("span");
         nombre.textContent = figura.nom + figura.id;
@@ -197,8 +213,16 @@ function actualizarLista() {
         botonEditar.type = "button";
         botonEditar.textContent = "Editar";
 
-        botonEditar.addEventListener("click", () => {
-            ponerInformacionParaEditar(figura.id);
+        botonEditar.setAttribute(
+            "aria-pressed",
+            String(idsSeleccionados.has(figura.id)));
+
+        botonEditar.addEventListener("click", (event) => {
+            seleccionarFigura(figura.id, event.shiftKey);
+
+            if (!event.shiftKey) {
+                ponerInformacionParaEditar(figura.id);
+            }
         });
 
         const botonEliminar = document.createElement("button");
@@ -648,6 +672,12 @@ canvas.addEventListener("pointerdown", (event) => {
             const figura = figures[i];
 
             if (contienePunto(figura, posicion.x, posicion.y)) {
+                seleccionarFigura(figura.id, event.shiftKey);
+
+                if (event.shiftKey) {
+                    return;
+                }
+
                 figuraArrastrada = figura;
 
                 ponerInformacionParaEditar(figura.id);

@@ -1200,3 +1200,8 @@ input[type="color"]::-moz-color-swatch {
 .auth-brand {
     margin-bottom: 26px;
 }
+
+.figure-list li.figura-seleccionada {
+    background-color: #dcebdd;
+    box-shadow: inset 4px 0 #2d6a4f;
+}
