@@ -5,6 +5,8 @@ import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 @Repository
 public class UserRepoImpl implements UserRepo {
 
@@ -39,5 +41,17 @@ public class UserRepoImpl implements UserRepo {
         } catch (EmptyResultDataAccessException e) {
             return null;
         }
+    }
+
+    @Override
+    public List<User> findAll() {
+        return jdbcTemplate.query(
+                "SELECT name, username, password FROM usuari ORDER BY username",
+                (rs, rowNum) -> new User(
+                        rs.getString("name"),
+                        rs.getString("username"),
+                        rs.getString("password")
+                )
+        );
     }
 }

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ca" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f4ef">
+    <title>La meva papelera</title>
+    <link rel="stylesheet" th:href="@{/js/style.css}">
+</head>
+<body class="">
+<header class="site-header">
+    <nav class="nav-shell" aria-label="Navegació principal">
+        <a class="brand" th:href="@{/llistaPersonal}" aria-label="Geometria, els meus dibuixos">
+            <span>Geometria<span class="brand-dot">.</span></span>
+        </a>
+        <div class="nav-links">
+            <a th:href="@{/llistaPersonal}" class="nav-link is-active" aria-current="page">Els meus dibuixos</a>
+            <a th:href="@{/llistaPublica}" class="nav-link ">Galeria pública</a>
+            <a th:href="@{/crearCanvas}" class="nav-link ">Nou dibuix</a>
+        </div>
+        <form class="logout-form" th:action="@{/logout}" method="post">
+            <button class="button button-quiet" type="submit">Tancar sessió <span aria-hidden="true">↗</span></button>
+        </form>
+    </nav>
+</header>
+<main class="page-shell">
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">EL TEU ESPAI</p>
+            <h1>La meva papelera</h1>
+            <p class="page-description">Idees que han estat rebutjades o que poden ser recuperades...</p>
+        </div>
+    </div>
+    <div class="collection-label">
+        <span>LA TEVA COL·LECCIÓ</span>
+        <span th:text="|${#lists.size(dibuixosPapelera)} dibuixos en la papelera|"></span>
+    </div>
+    <ul class="drawing-grid">
+        <li class="drawing-card" th:each="dibuix : ${dibuixosPapelera}">
+            <div class="drawing-card-top">
+                <span class="small-tag" th:text="|${#lists.size(dibuix.figures)} figures|"></span>
+            </div>
+            <h2>
+                <a th:href="@{/dibuixos/{id}/editar(id=${dibuix.id})}" th:text="${dibuix.nom}"></a>
+            </h2>
+            <div class="drawing-meta">
+                <p>
+                    <span>Creat</span>
+                    <time th:text="${#temporals.format(dibuix.dataCreacio, 'dd/MM/yyyy HH:mm')}"></time>
+                </p>
+                <p>
+                    <span>Modificat</span>
+                    <time th:text="${#temporals.format(dibuix.dataModificacio, 'dd/MM/yyyy HH:mm')}"></time>
+                </p>
+            </div>
+            <div class="card-actions">
+                <a class="text-link" th:href="@{/dibuixos/{id}/veureDibuix(id=${dibuix.id})}">Ver</a>
+                <form th:action="@{/papelera/{id}/recuperarDibuix(id=${dibuix.id})}"
+                      method="post">
+                    <button type="submit">Recuperar dibuix</button>
+                </form>
+
+                <form th:action="@{/papelera/{id}/eliminarPermanentment(id=${dibuix.id})}"
+                      method="post">
+                    <button type="submit">Eliminar permanentment</button>
+                </form>
+            </div>
+        </li>
+    </ul>
+</main>
+</body>
+</html>

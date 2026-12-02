@@ -125,17 +125,68 @@ public class DibuixRepoImpl implements DibuixRepo{
     @Override
     public List<Dibuix> findAll() {
         return  jdbcTemplate.query(
-                "SELECT * FROM dibuix ORDER BY data_modificacio DESC, id DESC",
+                "SELECT * FROM dibuix  WHERE eliminat = FALSE ORDER BY data_modificacio DESC, id DESC",
                 this::mapDibuix
         );
     }
 
     @Override
-    public void deleteById(Long id) {
+    public void deleteById(Long id, String username) {
         jdbcTemplate.update(
-                "UPDATE dibuix SET eliminat = TRUE WHERE id = ?",
+                """
+                UPDATE dibuix
+                SET eliminat = TRUE
+                WHERE id = ?
+                  AND username_propietari = ?
+                  AND eliminat = FALSE
+                """,
+                id,
+                username
+        );
+    }
+
+    @Override
+    public void restaurarDibuixById(Long id) {
+        jdbcTemplate.update(
+                "UPDATE dibuix SET eliminat = FALSE WHERE id = ?",
                 id
         );
+    }
+
+    @Override
+    public List<Dibuix> findAllPapeleraByUsernamePropietari(String username) {
+        return  jdbcTemplate.query(
+                "SELECT * FROM dibuix  WHERE eliminat = TRUE AND username_propietari = ? ORDER BY data_modificacio DESC, id DESC",
+                this::mapDibuix,
+                username
+        );
+    }
+
+    @Override
+    public void finalDeleteById(Long id, String username) {
+        jdbcTemplate.update(
+                """
+                    DELETE FROM dibuix
+                    WHERE id = ?
+                        AND username_propietari = ?
+                        AND eliminat = TRUE
+                    """,
+                    id,
+                    username
+        );
+    }
+
+    @Override
+    public Dibuix findDibuixPapelera(Long id, String username) {
+        try {
+            return jdbcTemplate.queryForObject(
+                    "SELECT * FROM dibuix WHERE id = ? AND eliminat = TRUE",
+                    this::mapDibuix,
+                    id
+            );
+        } catch (EmptyResultDataAccessException e) {
+            return null;
+        }
     }
 
     private Dibuix mapDibuix(ResultSet rs, int rowNum) throws SQLException {

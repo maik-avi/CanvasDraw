@@ -18,9 +18,17 @@ public interface DibuixRepo {
 
     List<Dibuix> findAll();
 
-    void deleteById(Long id);
+    void deleteById(Long id, String username);
 
     List<DibuixVersio> findVersionsByDibuixId(Long dibuixId);
 
     List<Figura> findFiguresByVersion(Long dibuixId, Long versioId);
+
+    List<Dibuix> findAllPapeleraByUsernamePropietari(String username);
+
+    void restaurarDibuixById(Long id);
+
+    void finalDeleteById(Long id, String username);
+
+    Dibuix findDibuixPapelera(Long id, String username);
 }

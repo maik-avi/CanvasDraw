@@ -91,7 +91,40 @@ public class DibuixService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
 
-        dibuixRepo.deleteById(id);
+        dibuixRepo.deleteById(id, username);
+    }
+
+    public void eliminarDefinitiu(Long id, String username) {
+        Dibuix dibuix = dibuixRepo.findDibuixPapelera(id, username);
+
+        if (dibuix == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+
+        if (!username.equals(dibuix.getUsernamePropietari())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+
+        dibuixRepo.finalDeleteById(id, username);
+    }
+
+    public void truerePapelera(Long id, String username) {
+        Dibuix dibuix = dibuixRepo.findDibuixPapelera(id, username);
+
+        if (dibuix == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+
+        if (!username.equals(dibuix.getUsernamePropietari())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+
+        dibuixRepo.restaurarDibuixById(id);
+    }
+
+    public List<Dibuix> llistaCompletaPapelera(String username) {
+
+        return dibuixRepo.findAllPapeleraByUsernamePropietari(username);
     }
 
     public List<DibuixVersio> llistarVersions(Long dibuixId) {
