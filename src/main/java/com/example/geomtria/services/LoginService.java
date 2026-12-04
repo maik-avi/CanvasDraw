@@ -5,6 +5,8 @@ import com.example.geomtria.repos.UserRepo;
 import com.example.geomtria.models.User;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class LoginService {
 
@@ -34,5 +36,9 @@ public class LoginService {
 
         userRepo.save(newUser);
         return true;
+    }
+
+    public List<User> llistaUsuaris() {
+        return userRepo.findAll();
     }
 }
