@@ -15,6 +15,8 @@ const figuresServidor = JSON.parse(
     document.getElementById("drawingData").textContent
 );
 
+const figuresInicialsJson = JSON.stringify(figuresServidor);
+
 const figures = recuperarFigurasLocal(figuresServidor);
 
 const selectorColor = document.getElementById("color-set");
@@ -900,3 +902,28 @@ canvas.addEventListener("click", (event) => {
 recuperarConfiguracionEditor();
 recuperarHistorialEditor();
 pintarDibuix();
+
+const formularioAutoguardado = document.getElementById("guardarDibuix");
+
+const visibilidadInicial = document.getElementById("mostrar")?.value;
+
+setInterval(() => {
+    if (trazoActual !== null || figuraArrastrada !== null) {
+        return;
+    }
+
+    const figuresActualsJson = JSON.stringify(figures);
+
+    const visibilidadActual =
+        document.getElementById("mostrar")?.value;
+
+    const hayCambios =
+        figuresActualsJson !== figuresInicialsJson ||
+        visibilidadActual !== visibilidadInicial;
+
+    if (!hayCambios) {
+        return;
+    }
+
+    formularioAutoguardado.requestSubmit();
+}, 60000);

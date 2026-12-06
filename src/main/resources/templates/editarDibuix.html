@@ -108,7 +108,13 @@
                                     <option value="true" th:selected="${dibuix.mostrar}">Sí, compartir el dibuix</option>
                                 </select>
                             </div>
-                            <button type="submit" class="button button-primary">Guardar al servidor <span aria-hidden="true">↑</span></button>
+                            <button type="submit" class="button button-primary">
+                                <p class="muted">
+                                Els canvis es guarden automaticament cada minut.
+                                La pagina es recarrega despres de guardar.
+                                Tambe pots guardar manualment.
+                                </p>
+                                <span aria-hidden="true">↑</span></button>
                         </form>
                     </section>
                 </section>

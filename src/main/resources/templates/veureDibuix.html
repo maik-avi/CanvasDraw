@@ -94,7 +94,7 @@
                     </button>
                 </form>
 
-                <form th:if="${propietari and versioSeleccionada != null}"
+                <form th:if="${potEditar and versioSeleccionada != null}"
                       th:action="@{/dibuixos/{id}/recuperarVersio(id=${dibuix.id})}"
                       method="post">
 
@@ -164,6 +164,16 @@
                     </span>
 
                 </form>
+
+                <form th:if="${potEditar}"
+                      th:action="@{/dibuixos/{id}/eliminar(id=${dibuix.id})}"
+                      method="post">
+
+                    <button class="button button-delete" type="submit">
+                        Enviar a la paperera
+                    </button>
+                </form>
+                
             </section>
         </main>
         <script id="drawingData" type="application/json" th:inline="javascript">

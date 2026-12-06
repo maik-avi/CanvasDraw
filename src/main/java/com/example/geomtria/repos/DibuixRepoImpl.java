@@ -100,7 +100,7 @@ public class DibuixRepoImpl implements DibuixRepo{
     public Dibuix findById(Long id) {
         try {
             return jdbcTemplate.queryForObject(
-                    "SELECT * FROM dibuix WHERE id = ? AND eliminat = FALSE",
+                    "SELECT * FROM dibuix WHERE id = ?",
                     this::mapDibuix,
                     id
             );
@@ -125,7 +125,7 @@ public class DibuixRepoImpl implements DibuixRepo{
     @Override
     public List<Dibuix> findAll() {
         return  jdbcTemplate.query(
-                "SELECT * FROM dibuix  WHERE eliminat = FALSE ORDER BY data_modificacio DESC, id DESC",
+                "SELECT * FROM dibuix ORDER BY data_modificacio DESC, id DESC",
                 this::mapDibuix
         );
     }
@@ -137,10 +137,20 @@ public class DibuixRepoImpl implements DibuixRepo{
                 UPDATE dibuix
                 SET eliminat = TRUE
                 WHERE id = ?
-                  AND username_propietari = ?
                   AND eliminat = FALSE
+                  AND (
+                      username_propietari = ?
+                      OR EXISTS (
+                          SELECT 1
+                          FROM dibuix_permis p
+                          WHERE p.dibuix_id = dibuix.id
+                            AND p.username = ?
+                            AND p.permis = 'ESCRIPTURA'
+                      )
+                  )
                 """,
                 id,
+                username,
                 username
         );
     }
@@ -283,15 +293,14 @@ public class DibuixRepoImpl implements DibuixRepo{
     public List<Dibuix> findCompartits(String username) {
         return jdbcTemplate.query(
                 """
-                SELECT d.*
-                FROM dibuix d
-                INNER JOIN dibuix_permis p ON p.dibuix_id = d.id
-                WHERE p.username = ?
-                  AND d.eliminat = FALSE
-                ORDER BY d.data_modificacio DESC, d.id DESC
-                """,
-                this::mapDibuix,
-                username
+                    SELECT d.*
+                    FROM dibuix d
+                    INNER JOIN dibuix_permis p ON p.dibuix_id = d.id
+                    WHERE p.username = ?
+                    ORDER BY d.data_modificacio DESC, d.id DESC
+                    """,
+                    this::mapDibuix,
+                    username
         );
     }
 }

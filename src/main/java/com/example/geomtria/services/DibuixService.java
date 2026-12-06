@@ -24,9 +24,12 @@ public class DibuixService {
 
     private final UserRepo userRepo;
 
-    public DibuixService(DibuixRepo dibuixRepo, UserRepo userRepo) {
+    private final PermisService permisService;
+
+    public DibuixService(DibuixRepo dibuixRepo, UserRepo userRepo, PermisService permisService) {
         this.dibuixRepo = dibuixRepo;
         this.userRepo = userRepo;
+        this.permisService = permisService;
     }
 
     public Dibuix crearDibuix(String nom, String username, int amplada, int alcada) {
@@ -87,7 +90,7 @@ public class DibuixService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
 
-        if (!username.equals(dibuix.getUsernamePropietari())) {
+        if (!permisService.potEditar(dibuix, username)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
 
@@ -149,9 +152,7 @@ public class DibuixService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
 
-        boolean propietari = username.equals(original.getUsernamePropietari());
-
-        if (!propietari && !original.isMostrar()) {
+        if (!permisService.potVeure(original, username)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
 
@@ -184,7 +185,7 @@ public class DibuixService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
 
-        if (!username.equals(dibuix.getUsernamePropietari())) {
+        if (!permisService.potEditar(dibuix, username)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
 
