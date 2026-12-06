@@ -8,30 +8,20 @@
         <link rel="stylesheet" th:href="@{/js/style.css}">
     </head>
     <body class="editor-page">
-        <header class="site-header">
-            <nav class="nav-shell" aria-label="Navegació principal">
-                <a class="brand" th:href="@{/llistaPersonal}" aria-label="Geometria, els meus dibuixos">
-                    <span>Geometria<span class="brand-dot">.</span></span>
-                </a>
-                <div class="nav-links">
-                    <a th:href="@{/llistaPersonal}" class="nav-link ">Els meus dibuixos</a>
-                    <a th:href="@{/llistaPublica}" class="nav-link ">Galeria pública</a>
-                    <a th:href="@{/crearCanvas}" class="nav-link ">Nou dibuix</a>
-                </div>
-                <form class="logout-form" th:action="@{/logout}" method="post">
-                    <button class="button button-quiet" type="submit">Tancar sessió <span aria-hidden="true">↗</span></button>
-                </form>
-            </nav>
-        </header>
-        <main class="editor-shell">
+        <header class="site-header"><nav class="nav-shell" aria-label="Navegació principal"><a class="brand" th:href="@{/llistaPersonal}" aria-label="Geometria, inici"><span>Geometria<span class="brand-dot">.</span></span></a><div class="nav-links">
+<a class="nav-link" th:href="@{/llistaPersonal}">Els meus dibuixos</a><a class="nav-link" th:href="@{/compartits}">Compartits amb mi</a><a class="nav-link" th:href="@{/llistaPublica}">Galeria pública</a><a class="nav-link" th:href="@{/papelera}">Paperera</a><a class="nav-link" th:href="@{/crearCanvas}">Nou dibuix</a>
+</div>
+<form class="logout-form" th:action="@{/logout}" method="post"><button class="button button-quiet" type="submit">Tancar sessió <span aria-hidden="true">↗</span></button></form></nav></header><main class="editor-shell">
             <div class="page-heading editor-heading">
                 <div>
                     <a class="back-link" th:href="@{/llistaPersonal}">← Els meus dibuixos</a>
                     <h1 th:text="${dibuix.nom}"></h1>
-                    <label for="cambiarNombre">Cambiar el nombre: <input type="text"></label>
-                </div>
-                <span class="dimension-tag" th:text="|${dibuix.amplada} × ${dibuix.alcada} px|"></span>
-            </div>
+                    </div>
+                <div class="heading-actions">
+<span class="dimension-tag" th:text="|${dibuix.amplada} × ${dibuix.alcada} px|"></span>
+            <a class="button button-secondary button-small" th:href="@{/dibuixos/{id}/veureDibuix(id=${dibuix.id})}">Versions i permisos <span aria-hidden="true">↗</span></a>
+</div>
+</div>
             <div class="editor-layout">
                 <section class="workspace-column" aria-label="Espai de dibuix">
                     <div class="panel canvas-panel">
@@ -79,7 +69,7 @@
                         <div class="canvas-viewport">
                             <canvas id="canvasDibuix" th:attr="width=${dibuix.amplada},height=${dibuix.alcada},data-id=${dibuix.id},
                             data-propietari=${dibuix.usernamePropietari},data-creacio=${dibuix.dataCreacio},
-                            data-modificacio=${dibuix.dataModificacio}">
+                            data-modificacio=${dibuix.dataModificacio}" aria-label="Llenç de dibuix">
                             </canvas>
                         </div>
                         <div class="canvas-caption">
@@ -96,25 +86,19 @@
                     </section>
                     <section class="panel save-panel">
                         <div>
-                            <h2>Comparteix el resultat</h2>
-                            <p class="muted">Els canvis es conserven en aquest navegador. Envia el dibuix al servidor per actualitzar la versió compartida.</p>
+                            <h2>Desa el teu progrés</h2>
+                            <p class="muted">Desament automàtic cada minut si hi ha canvis. La pàgina es recarrega després de desar. També pots guardar ara.</p>
                         </div>
                         <form id="guardarDibuix" th:action="@{/dibuixos/{id}/guardar(id=${dibuix.id})}" method="post">
                             <input type="hidden" id="drawing" name="drawing" value="[]">
                             <div class="field" th:if="${propietari}">
                                 <label for="mostrar">Visible a la galeria pública</label>
                                 <select id="mostrar" name="mostrar">
-                                    <option value="false" th:selected="${!dibuix.mostrar}">No, només per a mi</option>
-                                    <option value="true" th:selected="${dibuix.mostrar}">Sí, compartir el dibuix</option>
+                                    <option value="false" th:selected="${!dibuix.mostrar}">Privat / persones amb permís</option>
+                                    <option value="true" th:selected="${dibuix.mostrar}">Públic / visible a tothom</option>
                                 </select>
                             </div>
-                            <button type="submit" class="button button-primary">
-                                <p class="muted">
-                                Els canvis es guarden automaticament cada minut.
-                                La pagina es recarrega despres de guardar.
-                                Tambe pots guardar manualment.
-                                </p>
-                                <span aria-hidden="true">↑</span></button>
+                            <button type="submit" class="button button-primary">Guardar ara <span aria-hidden="true">↑</span></button>
                         </form>
                     </section>
                 </section>
@@ -134,7 +118,7 @@
                         <div class="panel-heading">
                             <h2>Editar figura</h2>
                         </div>
-                        <p id="nombre-figura" class="selected-name">Ninguna seleccionada</p>
+                        <p id="nombre-figura" class="selected-name">Cap figura seleccionada</p>
                         <div class="edit-fields">
                             <div class="field">
                                 <label for="modificar-color">Color</label>

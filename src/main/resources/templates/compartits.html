@@ -7,65 +7,50 @@
     <link rel="stylesheet" th:href="@{/js/style.css}">
 </head>
 <body>
-<header class="site-header">
-    <nav class="nav-shell">
-        <a class="brand" th:href="@{/llistaPersonal}">
-            Geometria.
-        </a>
-
-        <div class="nav-links">
-            <a class="nav-link" th:href="@{/llistaPersonal}">
-                Els meus dibuixos
-            </a>
-            <a class="nav-link is-active"
-               th:href="@{/compartits}">
-                Compartits amb mi
-            </a>
-            <a class="nav-link" th:href="@{/llistaPublica}">
-                Galeria publica
-            </a>
-        </div>
-
-        <form th:action="@{/logout}" method="post">
-            <button class="button button-quiet" type="submit">
-                Tancar sessio
-            </button>
-        </form>
-    </nav>
-</header>
-
-<main class="page-shell">
+<header class="site-header"><nav class="nav-shell" aria-label="Navegació principal"><a class="brand" th:href="@{/llistaPersonal}" aria-label="Geometria, inici"><span>Geometria<span class="brand-dot">.</span></span></a><div class="nav-links">
+<a class="nav-link" th:href="@{/llistaPersonal}">Els meus dibuixos</a><a class="nav-link is-active" th:href="@{/compartits}" aria-current="page">Compartits amb mi</a><a class="nav-link" th:href="@{/llistaPublica}">Galeria pública</a><a class="nav-link" th:href="@{/papelera}">Paperera</a><a class="nav-link" th:href="@{/crearCanvas}">Nou dibuix</a>
+</div>
+<form class="logout-form" th:action="@{/logout}" method="post"><button class="button button-quiet" type="submit">Tancar sessió <span aria-hidden="true">↗</span></button></form></nav></header><main class="page-shell">
     <div class="page-heading">
-        <h1>Compartits amb mi</h1>
-    </div>
+        <div>
+<p class="eyebrow">CREAR EN COMPANYIA</p>
+<h1>Compartits amb mi.</h1>
+<p class="page-description">Dibuixos als quals t’han donat accés. Obre’n un per consultar-lo o editar-lo segons el teu permís.</p>
+</div>
+</div>
 
-    <section class="empty-state panel"
-             th:if="${#lists.isEmpty(dibuixos)}">
+    <section class="empty-state panel" th:if="${#lists.isEmpty(dibuixos)}">
         <p>Encara no han compartit cap dibuix amb tu.</p>
     </section>
 
-    <ul class="drawing-grid">
-        <li class="drawing-card"
-            th:each="dibuix : ${dibuixos}">
+    <div class="collection-label">
+<span>EL TEU ESPAI COMPARTIT</span><span th:text="|${#lists.size(dibuixos)} dibuixos|"></span>
+</div>
+<ul class="drawing-grid">
+        <li class="drawing-card" th:each="dibuix : ${dibuixos}">
 
-            <h2 th:text="${dibuix.nom}"></h2>
+            <div class="drawing-card-top">
+<span class="small-tag">COMPARTIT AMB TU</span><span class="small-tag" th:text="|${#lists.size(dibuix.figures)} figures|"></span>
+</div>
+<h2 th:text="${dibuix.nom}"></h2>
 
-            <p>
+            <p class="author-line">
                 Propietari:
                 <strong th:text="${dibuix.usernamePropietari}">
                 </strong>
             </p>
 
-            <p>
+            <div class="drawing-meta">
+<p>
                 Modificat:
                 <span th:text="${#temporals.format(
                         dibuix.dataModificacio, 'dd/MM/yyyy HH:mm'
                     )}"></span>
             </p>
 
-            <div class="card-actions">
-                <a class="text-link"
-                   th:href="@{/dibuixos/{id}/veureDibuix(
+            </div>
+<div class="card-actions">
+                <a class="button button-secondary button-small" th:href="@{/dibuixos/{id}/veureDibuix(
                            id=${dibuix.id}
                        )}">
                     Veure dibuix

@@ -8,32 +8,21 @@
         <link rel="stylesheet" th:href="@{/js/style.css}">
     </head>
     <body class="">
-        <header class="site-header">
-            <nav class="nav-shell" aria-label="Navegació principal">
-                <a class="brand" th:href="@{/llistaPersonal}" aria-label="Geometria, els meus dibuixos">
-                    <span>Geometria<span class="brand-dot">.</span></span>
-                </a>
-                <div class="nav-links">
-                    <a class="nav-link" th:href="@{/compartits}">Compartits amb mi</a>
-                    <a th:href="@{/llistaPersonal}" class="nav-link is-active" aria-current="page">Els meus dibuixos</a>
-                    <a th:href="@{/llistaPublica}" class="nav-link ">Galeria pública</a>
-                    <a th:href="@{/crearCanvas}" class="nav-link ">Nou dibuix</a>
-                </div>
-                <form class="logout-form" th:action="@{/logout}" method="post">
-                    <button class="button button-quiet" type="submit">Tancar sessió <span aria-hidden="true">↗</span></button>
-                </form>
-            </nav>
-        </header>
-        <main class="page-shell">
+        <header class="site-header"><nav class="nav-shell" aria-label="Navegació principal"><a class="brand" th:href="@{/llistaPersonal}" aria-label="Geometria, inici"><span>Geometria<span class="brand-dot">.</span></span></a><div class="nav-links">
+<a class="nav-link is-active" th:href="@{/llistaPersonal}" aria-current="page">Els meus dibuixos</a><a class="nav-link" th:href="@{/compartits}">Compartits amb mi</a><a class="nav-link" th:href="@{/llistaPublica}">Galeria pública</a><a class="nav-link" th:href="@{/papelera}">Paperera</a><a class="nav-link" th:href="@{/crearCanvas}">Nou dibuix</a>
+</div>
+<form class="logout-form" th:action="@{/logout}" method="post"><button class="button button-quiet" type="submit">Tancar sessió <span aria-hidden="true">↗</span></button></form></nav></header><main class="page-shell">
             <div class="page-heading">
                 <div>
                     <p class="eyebrow">EL TEU ESPAI</p>
                     <h1>Els meus dibuixos.</h1>
                     <p class="page-description">Idees començades, proves i petites obres. Tot el que has creat, aquí.</p>
                 </div>
-                <a class="button button-primary" th:href="@{/crearCanvas}"><span aria-hidden="true">+</span> Nou dibuix</a>
-                <a class="button button-delete" th:href="@{/papelera}">Veure la papepelera</a>
+                <div class="heading-actions">
+<a class="button button-primary" th:href="@{/crearCanvas}"><span aria-hidden="true">+</span> Nou dibuix</a>
+                <a class="button button-secondary" th:href="@{/papelera}">Veure la paperera</a>
             </div>
+</div>
             <div class="collection-label">
                 <span>LA TEVA COL·LECCIÓ</span>
                 <span th:text="|${#lists.size(dibuixos)} dibuixos|"></span>
@@ -47,7 +36,8 @@
                 <li class="drawing-card" th:each="dibuix : ${dibuixos}">
                     <div class="drawing-card-top">
                         <span class="small-tag" th:text="|${#lists.size(dibuix.figures)} figures|"></span>
-                    </div>
+                    <span class="visibility-badge" th:text="${dibuix.mostrar} ? 'Públic' : 'Privat'" th:classappend="${dibuix.mostrar} ? 'is-public' : 'is-private'"></span>
+</div>
                     <h2>
                         <a th:href="@{/dibuixos/{id}/editar(id=${dibuix.id})}" th:text="${dibuix.nom}"></a>
                     </h2>
@@ -62,13 +52,10 @@
                         </p>
                     </div>
                     <div class="card-actions">
-                        <a class="text-link"
-                           th:href="@{/dibuixos/{id}/veureDibuix(id=${dibuix.id})}">
-                            Ver
-                        </a>
-                        <a class="text-link" th:href="@{/dibuixos/{id}/editar(id=${dibuix.id})}">Obrir l’editor <span aria-hidden="true">↗</span></a>
+                        <a class="button button-secondary button-small" th:href="@{/dibuixos/{id}/veureDibuix(id=${dibuix.id})}">Veure</a>
+                        <a class="button button-secondary button-small" th:href="@{/dibuixos/{id}/editar(id=${dibuix.id})}">Obrir l’editor <span aria-hidden="true">↗</span></a>
                         <form th:action="@{/dibuixos/{id}/eliminar(id=${dibuix.id})}" method="post">
-                            <button class="button button-delete" type="submit">Eliminar</button>
+                            <button class="button button-delete" type="submit" title="Enviar el dibuix a la paperera">A la paperera</button>
                         </form>
                     </div>
                 </li>

@@ -8,22 +8,10 @@
         <link rel="stylesheet" th:href="@{/js/style.css}">
     </head>
     <body class="">
-        <header class="site-header">
-            <nav class="nav-shell" aria-label="Navegació principal">
-                <a class="brand" th:href="@{/llistaPersonal}" aria-label="Geometria, els meus dibuixos">
-                    <span>Geometria<span class="brand-dot">.</span></span>
-                </a>
-                <div class="nav-links">
-                    <a th:href="@{/llistaPersonal}" class="nav-link ">Els meus dibuixos</a>
-                    <a th:href="@{/llistaPublica}" class="nav-link ">Galeria pública</a>
-                    <a th:href="@{/crearCanvas}" class="nav-link is-active" aria-current="page">Nou dibuix</a>
-                </div>
-                <form class="logout-form" th:action="@{/logout}" method="post">
-                    <button class="button button-quiet" type="submit">Tancar sessió <span aria-hidden="true">↗</span></button>
-                </form>
-            </nav>
-        </header>
-        <main class="page-shell create-page">
+        <header class="site-header"><nav class="nav-shell" aria-label="Navegació principal"><a class="brand" th:href="@{/llistaPersonal}" aria-label="Geometria, inici"><span>Geometria<span class="brand-dot">.</span></span></a><div class="nav-links">
+<a class="nav-link" th:href="@{/llistaPersonal}">Els meus dibuixos</a><a class="nav-link" th:href="@{/compartits}">Compartits amb mi</a><a class="nav-link" th:href="@{/llistaPublica}">Galeria pública</a><a class="nav-link" th:href="@{/papelera}">Paperera</a><a class="nav-link is-active" th:href="@{/crearCanvas}" aria-current="page">Nou dibuix</a>
+</div>
+<form class="logout-form" th:action="@{/logout}" method="post"><button class="button button-quiet" type="submit">Tancar sessió <span aria-hidden="true">↗</span></button></form></nav></header><main class="page-shell create-page">
             <div class="page-heading">
                 <div>
                     <p class="eyebrow">UN NOU COMENÇAMENT</p>
