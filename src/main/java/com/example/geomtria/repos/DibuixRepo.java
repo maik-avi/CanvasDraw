@@ -31,4 +31,6 @@ public interface DibuixRepo {
     void finalDeleteById(Long id, String username);
 
     Dibuix findDibuixPapelera(Long id, String username);
+
+    List<Dibuix> findCompartits(String username);
 }

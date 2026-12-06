@@ -11,7 +11,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class PermisService {
@@ -111,8 +113,28 @@ public class PermisService {
 
         Dibuix dibuix = dibuixRepo.findById(dibuixId);
 
+        if (dibuix == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+
+        System.out.println("Dibuix ID: " + dibuixId);
+        System.out.println("Propietari real: " + dibuix.getUsernamePropietari());
+        System.out.println("Usuari de la sessio: " + propietari);
+
         if (!dibuix.getUsernamePropietari().equals(propietari)) {
             throw new ResponseStatusException((HttpStatus.FORBIDDEN));
         }
+    }
+
+    public Map<String, String> permisosActuals(Long dibuixId, String propietari) {
+
+        Map<String, String> permisos = new HashMap<>();
+
+        for (User user : usuarisDisponibles(dibuixId, propietari)) {
+            String permis = permisRepo.findPermis(dibuixId, user.getUsername());
+
+            permisos.put(user.getUsername(), permis == null ? "CAP" : permis);
+        }
+        return permisos;
     }
 }

@@ -2,7 +2,9 @@ package com.example.geomtria.controllers;
 
 import com.example.geomtria.models.Dibuix;
 import com.example.geomtria.services.DibuixService;
+import com.example.geomtria.services.PermisService;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,6 +17,9 @@ import org.springframework.web.server.ResponseStatusException;
 public class VeureDibuixController {
 
     private final DibuixService dibuixService;
+
+    @Autowired
+    PermisService permisService;
 
     public VeureDibuixController(DibuixService dibuixService) {
         this.dibuixService = dibuixService;
@@ -39,10 +44,9 @@ public class VeureDibuixController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
 
-        boolean propietari =
-                username.equals(dibuix.getUsernamePropietari());
+        boolean propietari = username.equals(dibuix.getUsernamePropietari());
 
-        if (!propietari && !dibuix.isMostrar()) {
+        if (!permisService.potVeure(dibuix, username)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
 
@@ -60,6 +64,22 @@ public class VeureDibuixController {
         model.addAttribute("nomUsuari", dibuix.getUsernamePropietari());
         model.addAttribute("versioSeleccionada", versioId);
         model.addAttribute("propietari", propietari);
+
+        if (propietari) {
+            model.addAttribute(
+                    "llistaUsuaris",
+                    permisService.usuarisDisponibles(id, username)
+            );
+
+            model.addAttribute(
+                    "permisosActuals",
+                    permisService.permisosActuals(id, username)
+            );
+        }
+        model.addAttribute(
+                "potEditar",
+                permisService.potEditar(dibuix, username)
+        );
 
         return "veureDibuix";
     }

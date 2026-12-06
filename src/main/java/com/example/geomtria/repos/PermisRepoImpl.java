@@ -17,11 +17,11 @@ public class PermisRepoImpl implements PermisRepo {
     public void save(Long dibuixId, String username, String permis) {
         jdbcTemplate.update(
                 """
-                    INSERT INTO dibuix_permis (dibuix_id, permis)
-                    VALUES (?, ?, ?)
-                    ON DUPLICATE KEY UPDATE permis = ?
-                    """,
-                    dibuixId,
+                INSERT INTO dibuix_permis (dibuix_id, username, permis)
+                VALUES (?, ?, ?)
+                ON DUPLICATE KEY UPDATE permis = ?
+                """,
+                dibuixId,
                 username,
                 permis,
                 permis

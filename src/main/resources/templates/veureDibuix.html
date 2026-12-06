@@ -108,10 +108,62 @@
                 </form>
 
                 <a class="button button-secondary"
+                   th:if="${potEditar}"
+                   th:href="@{/dibuixos/{id}/editar(id=${dibuix.id})}">
+                    Editar dibuix actual
+                </a>
+
+                <a class="button button-secondary"
                    th:if="${propietari}"
                    th:href="@{/dibuixos/{id}/editar(id=${dibuix.id})}">
                     Editar original (versio actual)
                 </a>
+            </section>
+
+            <section class="compartir-dibuix" th:if="${propietari}">
+                <div class="panel-heading">
+                    <h2>Gestionar permisos</h2>
+                </div>
+
+                <form th:action="@{/permisos/{id}/guardarPermis(id=${dibuix.id})}"
+                      method="post">
+
+                    <ul class="llista-usuaris">
+                        <li th:each="usuari : ${llistaUsuaris}">
+                            <span th:text="${usuari.name}"></span>
+                            <span th:text="|(@${usuari.username})|"></span>
+
+                            <label>
+                                <input type="radio"
+                                       th:name="|permis_${usuari.username}|"
+                                       value="CAP"
+                                       th:checked="${permisosActuals[usuari.username] == 'CAP'}">
+                                Cap
+                            </label>
+
+                            <label>
+                                <input type="radio"
+                                       th:name="|permis_${usuari.username}|"
+                                       value="LECTURA"
+                                       th:checked="${permisosActuals[usuari.username] == 'LECTURA'}">
+                                Lectura
+                            </label>
+
+                            <label>
+                                <input type="radio"
+                                       th:name="|permis_${usuari.username}|"
+                                       value="ESCRIPTURA"
+                                       th:checked="${permisosActuals[usuari.username] == 'ESCRIPTURA'}">
+                                Escriptura
+                            </label>
+                        </li>
+                    </ul>
+
+                    <span th:if="${potEditar}">
+                        <button class="button button-primary" type="submit">Guardar permisos</button>
+                    </span>
+
+                </form>
             </section>
         </main>
         <script id="drawingData" type="application/json" th:inline="javascript">

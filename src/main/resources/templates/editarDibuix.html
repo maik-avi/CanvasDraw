@@ -77,8 +77,9 @@
                             </div>
                         </div>
                         <div class="canvas-viewport">
-                            <canvas id="canvasDibuix" th:attr="width=${dibuix.amplada},height=${dibuix.alcada},data-id=${dibuix.id},data-propietari=${dibuix.usernamePropietari},data-creacio=${dibuix.dataCreacio}, data-modificacio=${dibuix.dataModificacio}">
-                                
+                            <canvas id="canvasDibuix" th:attr="width=${dibuix.amplada},height=${dibuix.alcada},data-id=${dibuix.id},
+                            data-propietari=${dibuix.usernamePropietari},data-creacio=${dibuix.dataCreacio},
+                            data-modificacio=${dibuix.dataModificacio}">
                             </canvas>
                         </div>
                         <div class="canvas-caption">
@@ -100,7 +101,7 @@
                         </div>
                         <form id="guardarDibuix" th:action="@{/dibuixos/{id}/guardar(id=${dibuix.id})}" method="post">
                             <input type="hidden" id="drawing" name="drawing" value="[]">
-                            <div class="field">
+                            <div class="field" th:if="${propietari}">
                                 <label for="mostrar">Visible a la galeria pública</label>
                                 <select id="mostrar" name="mostrar">
                                     <option value="false" th:selected="${!dibuix.mostrar}">No, només per a mi</option>

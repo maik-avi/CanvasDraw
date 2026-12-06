@@ -278,4 +278,20 @@ public class DibuixRepoImpl implements DibuixRepo{
             return null;
         }
     }
+
+    @Override
+    public List<Dibuix> findCompartits(String username) {
+        return jdbcTemplate.query(
+                """
+                SELECT d.*
+                FROM dibuix d
+                INNER JOIN dibuix_permis p ON p.dibuix_id = d.id
+                WHERE p.username = ?
+                  AND d.eliminat = FALSE
+                ORDER BY d.data_modificacio DESC, d.id DESC
+                """,
+                this::mapDibuix,
+                username
+        );
+    }
 }

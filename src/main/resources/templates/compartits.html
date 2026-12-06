@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ca" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Compartits amb mi</title>
+    <link rel="stylesheet" th:href="@{/js/style.css}">
+</head>
+<body>
+<header class="site-header">
+    <nav class="nav-shell">
+        <a class="brand" th:href="@{/llistaPersonal}">
+            Geometria.
+        </a>
+
+        <div class="nav-links">
+            <a class="nav-link" th:href="@{/llistaPersonal}">
+                Els meus dibuixos
+            </a>
+            <a class="nav-link is-active"
+               th:href="@{/compartits}">
+                Compartits amb mi
+            </a>
+            <a class="nav-link" th:href="@{/llistaPublica}">
+                Galeria publica
+            </a>
+        </div>
+
+        <form th:action="@{/logout}" method="post">
+            <button class="button button-quiet" type="submit">
+                Tancar sessio
+            </button>
+        </form>
+    </nav>
+</header>
+
+<main class="page-shell">
+    <div class="page-heading">
+        <h1>Compartits amb mi</h1>
+    </div>
+
+    <section class="empty-state panel"
+             th:if="${#lists.isEmpty(dibuixos)}">
+        <p>Encara no han compartit cap dibuix amb tu.</p>
+    </section>
+
+    <ul class="drawing-grid">
+        <li class="drawing-card"
+            th:each="dibuix : ${dibuixos}">
+
+            <h2 th:text="${dibuix.nom}"></h2>
+
+            <p>
+                Propietari:
+                <strong th:text="${dibuix.usernamePropietari}">
+                </strong>
+            </p>
+
+            <p>
+                Modificat:
+                <span th:text="${#temporals.format(
+                        dibuix.dataModificacio, 'dd/MM/yyyy HH:mm'
+                    )}"></span>
+            </p>
+
+            <div class="card-actions">
+                <a class="text-link"
+                   th:href="@{/dibuixos/{id}/veureDibuix(
+                           id=${dibuix.id}
+                       )}">
+                    Veure dibuix
+                </a>
+            </div>
+        </li>
+    </ul>
+</main>
+</body>
+</html>

@@ -192,4 +192,8 @@ public class DibuixService {
 
         desarFigures(dibuix, figures, dibuix.isMostrar());
     }
+
+    public List<Dibuix> llistarCompartitsAmbMi(String username) {
+        return dibuixRepo.findCompartits(username);
+    }
 }
