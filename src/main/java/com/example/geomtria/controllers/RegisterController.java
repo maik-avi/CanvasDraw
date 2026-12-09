@@ -34,11 +34,7 @@ public class RegisterController {
             return "register";
         }
 
-        boolean created = loginService.register(
-                registerForm.getName(),
-                registerForm.getUsername(),
-                registerForm.getPassword()
-        );
+        boolean created = loginService.register(registerForm.getName(), registerForm.getUsername(), registerForm.getPassword());
 
         if (!created) {
             model.addAttribute("message", "Aquest usuari ja existeix");

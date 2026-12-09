@@ -37,8 +37,4 @@ public class LoginService {
         userRepo.save(newUser);
         return true;
     }
-
-    public List<User> llistaUsuaris() {
-        return userRepo.findAll();
-    }
 }

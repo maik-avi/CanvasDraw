@@ -66,20 +66,11 @@ public class VeureDibuixController {
         model.addAttribute("propietari", propietari);
 
         if (propietari) {
-            model.addAttribute(
-                    "llistaUsuaris",
-                    permisService.usuarisDisponibles(id, username)
-            );
-
-            model.addAttribute(
-                    "permisosActuals",
-                    permisService.permisosActuals(id, username)
-            );
+            model.addAttribute("llistaUsuaris", permisService.usuarisDisponibles(id, username));
+            model.addAttribute("permisosActuals", permisService.permisosActuals(id, username));
         }
-        model.addAttribute(
-                "potEditar",
-                permisService.potEditar(dibuix, username)
-        );
+
+        model.addAttribute("potEditar", permisService.potEditar(dibuix, username));
 
         return "veureDibuix";
     }

@@ -1,61 +1,66 @@
 package com.example.geomtria.services;
 
-
 import com.example.geomtria.dto.DibuixPublic;
-import com.example.geomtria.models.DibuixVersio;
-import com.example.geomtria.repos.DibuixRepo;
-import com.example.geomtria.repos.UserRepo;
 import com.example.geomtria.models.Dibuix;
+import com.example.geomtria.models.DibuixVersio;
 import com.example.geomtria.models.Figura;
 import com.example.geomtria.models.User;
+import com.example.geomtria.repos.DibuixRepo;
+import com.example.geomtria.repos.UserRepo;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Service
 public class DibuixService {
 
-    private final DibuixRepo dibuixRepo;
+    @Autowired
+    private DibuixRepo dibuixRepo;
 
-    private final UserRepo userRepo;
+    @Autowired
+    private UserRepo userRepo;
 
-    private final PermisService permisService;
-
-    public DibuixService(DibuixRepo dibuixRepo, UserRepo userRepo, PermisService permisService) {
-        this.dibuixRepo = dibuixRepo;
-        this.userRepo = userRepo;
-        this.permisService = permisService;
-    }
+    @Autowired
+    private PermisService permisService;
 
     public Dibuix crearDibuix(String nom, String username, int amplada, int alcada) {
+
+        permisService.comprovarSessio(username);
 
         if (amplada <= 0 || alcada <= 0) {
             throw new IllegalArgumentException("Els parametres han de ser positius");
         }
 
         String nomFinal = nom;
-        if (nomFinal == null || nomFinal.isEmpty()) {
+
+        if (nomFinal == null || nomFinal.isBlank()) {
             nomFinal = UUID.randomUUID().toString().substring(0, 8);
         }
 
-        Dibuix dibuix = new Dibuix(nomFinal, username, amplada, alcada);
+        Dibuix dibuix = new Dibuix(
+                nomFinal, username, amplada, alcada
+        );
 
         dibuixRepo.save(dibuix);
-        return dibuix;
 
+        return dibuix;
     }
 
     public List<Dibuix> llistaPersonals(String username) {
+        permisService.comprovarSessio(username);
+
         return dibuixRepo.findByUsernamePropietari(username);
     }
 
     public List<DibuixPublic> llistaPublica() {
-        List<DibuixPublic> llistaPublica = new ArrayList<>();
+        List<DibuixPublic> resultat = new ArrayList<>();
 
         for (Dibuix dibuix : dibuixRepo.findAll()) {
             if (!dibuix.isMostrar()) {
@@ -64,12 +69,13 @@ public class DibuixService {
 
             String username = dibuix.getUsernamePropietari();
             User user = userRepo.findByUsername(username);
-            String nomUsuari = user.getName();
 
-            llistaPublica.add(new DibuixPublic(dibuix,nomUsuari));
+            String nomUsuari = user != null ? user.getName() : username;
+
+            resultat.add(new DibuixPublic(dibuix, nomUsuari));
         }
 
-        return llistaPublica;
+        return resultat;
     }
 
     public Dibuix cercarPerId(Long id) {
@@ -80,52 +86,30 @@ public class DibuixService {
         dibuix.setFigures(figures);
         dibuix.setMostrar(mostrar);
         dibuix.setDataModificacio(LocalDateTime.now());
+
         dibuixRepo.save(dibuix);
     }
 
     public void eliminarDibuix(Long id, String username) {
-        Dibuix dibuix = dibuixRepo.findById(id);
-
-        if (dibuix == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
-
-        if (!permisService.potEditar(dibuix, username)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
-        }
+        permisService.comprovarEscriptura(id, username);
 
         dibuixRepo.deleteById(id, username);
     }
 
     public void eliminarDefinitiu(Long id, String username) {
-        Dibuix dibuix = dibuixRepo.findDibuixPapelera(id, username);
-
-        if (dibuix == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
-
-        if (!username.equals(dibuix.getUsernamePropietari())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
-        }
+        comprovarDibuixPapelera(id, username);
 
         dibuixRepo.finalDeleteById(id, username);
     }
 
     public void truerePapelera(Long id, String username) {
-        Dibuix dibuix = dibuixRepo.findDibuixPapelera(id, username);
-
-        if (dibuix == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
-
-        if (!username.equals(dibuix.getUsernamePropietari())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
-        }
+        comprovarDibuixPapelera(id, username);
 
         dibuixRepo.restaurarDibuixById(id);
     }
 
     public List<Dibuix> llistaCompletaPapelera(String username) {
+        permisService.comprovarSessio(username);
 
         return dibuixRepo.findAllPapeleraByUsernamePropietari(username);
     }
@@ -135,6 +119,7 @@ public class DibuixService {
     }
 
     public List<Figura> carregarFiguresVersio(Long dibuixId, Long versioId) {
+
         List<Figura> figures = dibuixRepo.findFiguresByVersion(dibuixId, versioId);
 
         if (figures == null) {
@@ -146,15 +131,7 @@ public class DibuixService {
 
     public Dibuix copiarDibuix(Long dibuixId, Long versioId, String username) {
 
-        Dibuix original = dibuixRepo.findById(dibuixId);
-
-        if (original == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
-
-        if (!permisService.potVeure(original, username)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
+        Dibuix original = permisService.comprovarLectura(dibuixId, username);
 
         List<Figura> figures;
 
@@ -179,15 +156,7 @@ public class DibuixService {
     @Transactional
     public void recuperarDibuix(Long dibuixId, Long versioId, String username) {
 
-        Dibuix dibuix = dibuixRepo.findById(dibuixId);
-
-        if (dibuix == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
-
-        if (!permisService.potEditar(dibuix, username)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
-        }
+        Dibuix dibuix = permisService.comprovarEscriptura(dibuixId, username);
 
         List<Figura> figures = carregarFiguresVersio(dibuixId, versioId);
 
@@ -195,6 +164,25 @@ public class DibuixService {
     }
 
     public List<Dibuix> llistarCompartitsAmbMi(String username) {
+        permisService.comprovarSessio(username);
+
         return dibuixRepo.findCompartits(username);
+    }
+
+    private Dibuix comprovarDibuixPapelera(Long id, String username) {
+
+        permisService.comprovarSessio(username);
+
+        Dibuix dibuix = dibuixRepo.findDibuixPapelera(id, username);
+
+        if (dibuix == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+
+        if (!username.equals(dibuix.getUsernamePropietari())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+
+        return dibuix;
     }
 }

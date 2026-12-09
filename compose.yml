@@ -5,6 +5,7 @@ services:
       - "3307:3306"
     volumes:
       - ./mysqlData:/var/lib/mysql
+      - ./mysql-init:/docker-entrypoint-initdb.d:ro
     environment:
       MYSQL_ROOT_PASSWORD: root
   phpmyadmin:

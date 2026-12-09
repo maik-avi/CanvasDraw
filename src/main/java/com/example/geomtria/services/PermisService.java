@@ -1,6 +1,5 @@
 package com.example.geomtria.services;
 
-
 import com.example.geomtria.models.Dibuix;
 import com.example.geomtria.models.User;
 import com.example.geomtria.repos.DibuixRepo;
@@ -18,19 +17,14 @@ import java.util.Map;
 @Service
 public class PermisService {
 
-    private final PermisRepo permisRepo;
-    private final DibuixRepo dibuixRepo;
-    private final UserRepo userRepo;
+    @Autowired
+    private PermisRepo permisRepo;
 
-    public PermisService(
-            PermisRepo permisRepo,
-            DibuixRepo dibuixRepo,
-            UserRepo userRepo) {
+    @Autowired
+    private DibuixRepo dibuixRepo;
 
-        this.permisRepo = permisRepo;
-        this.dibuixRepo = dibuixRepo;
-        this.userRepo = userRepo;
-    }
+    @Autowired
+    private UserRepo userRepo;
 
     public boolean potVeure(Dibuix dibuix, String username) {
         if (dibuix == null || username == null) {
@@ -72,18 +66,13 @@ public class PermisService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Permis no valid");
         }
 
-        if (destinatari == null
-                || userRepo.findByUsername(destinatari) == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "L'usuari no existeix"
-            );
+        if (destinatari == null || userRepo.findByUsername(destinatari) == null) {
+
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "L'usuari no existeix");
         }
 
         if (propietari.equals(destinatari)) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "El propietari ja te tots els permisos"
-            );
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El propietari ja te tots els permisos");
         }
 
         permisRepo.save(dibuixId, destinatari, permis);
@@ -101,29 +90,7 @@ public class PermisService {
         comprovarPropietari(dibuixId, propietari);
 
         return userRepo.findAll().stream()
-                .filter(user -> !propietari.equals(user.getUsername()))
-                .toList();
-    }
-
-    private void comprovarPropietari(Long dibuixId, String propietari) {
-
-        if (propietari == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
-        }
-
-        Dibuix dibuix = dibuixRepo.findById(dibuixId);
-
-        if (dibuix == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
-
-        System.out.println("Dibuix ID: " + dibuixId);
-        System.out.println("Propietari real: " + dibuix.getUsernamePropietari());
-        System.out.println("Usuari de la sessio: " + propietari);
-
-        if (!dibuix.getUsernamePropietari().equals(propietari)) {
-            throw new ResponseStatusException((HttpStatus.FORBIDDEN));
-        }
+                .filter(user -> !propietari.equals(user.getUsername())).toList();
     }
 
     public Map<String, String> permisosActuals(Long dibuixId, String propietari) {
@@ -135,6 +102,61 @@ public class PermisService {
 
             permisos.put(user.getUsername(), permis == null ? "CAP" : permis);
         }
+
         return permisos;
+    }
+
+    public void comprovarSessio(String username) {
+        if (username == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+    }
+
+    public Dibuix obtenirDibuixOError(Long dibuixId) {
+        Dibuix dibuix = dibuixRepo.findById(dibuixId);
+
+        if (dibuix == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+
+        return dibuix;
+    }
+
+    public Dibuix comprovarPropietari(Long dibuixId, String username) {
+
+        comprovarSessio(username);
+
+        Dibuix dibuix = obtenirDibuixOError(dibuixId);
+
+        if (!username.equals(dibuix.getUsernamePropietari())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+
+        return dibuix;
+    }
+
+    public Dibuix comprovarEscriptura(Long dibuixId, String username) {
+
+        comprovarSessio(username);
+
+        Dibuix dibuix = obtenirDibuixOError(dibuixId);
+
+        if (!potEditar(dibuix, username)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+
+        return dibuix;
+    }
+
+    public Dibuix comprovarLectura(Long dibuixId, String username) {
+
+        comprovarSessio(username);
+
+        Dibuix dibuix = obtenirDibuixOError(dibuixId);
+
+        if (!potVeure(dibuix, username)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        return dibuix;
     }
 }
