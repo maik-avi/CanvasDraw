@@ -30,11 +30,8 @@ const modificarY = document.getElementById("posicion-editable-Y");
 const modificarRelleno = document.getElementById("modificar-relleno");
 
 let figuraArrastrada = null;
-let desplazamientoX = 0;
-let desplazamientoY = 0;
-
-let posicionInicialX = 0;
-let posicionInicialY = 0;
+let origenArrastre = null;
+let posicionesIniciales = [];
 
 const camposEdicion = [
     modificarColor,
@@ -66,7 +63,7 @@ const historialCambios = [];
 
 const cambiosDeshacer = [];
 const cambiosRehacer = [];
-const limiteCambios = 3;
+const limiteCambios = 6;
 
 let estadoAntesArrastre = null;
 

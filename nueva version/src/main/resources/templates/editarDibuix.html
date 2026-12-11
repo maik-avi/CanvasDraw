@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ca" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#f5f4ef">
+        <title>Editor de dibuix · Geometria</title>
+        <link rel="stylesheet" th:href="@{/js/style.css}">
+    </head>
+    <body class="editor-page">
+        <header class="site-header"><nav class="nav-shell" aria-label="Navegació principal"><a class="brand" th:href="@{/llistaPersonal}" aria-label="Geometria, inici"><span>Geometria<span class="brand-dot">.</span></span></a><div class="nav-links">
+<a class="nav-link" th:href="@{/llistaPersonal}">Els meus dibuixos</a><a class="nav-link" th:href="@{/compartits}">Compartits amb mi</a><a class="nav-link" th:href="@{/llistaPublica}">Galeria pública</a><a class="nav-link" th:href="@{/papelera}">Paperera</a><a class="nav-link" th:href="@{/crearCanvas}">Nou dibuix</a>
+</div>
+<form class="logout-form" th:action="@{/logout}" method="post"><button class="button button-quiet" type="submit">Tancar sessió <span aria-hidden="true">↗</span></button></form></nav></header><main class="editor-shell">
+            <div class="page-heading editor-heading">
+                <div>
+                    <a class="back-link" th:href="@{/llistaPersonal}">← Els meus dibuixos</a>
+                    <h1 th:text="${dibuix.nom}"></h1>
+                    </div>
+                <div class="heading-actions">
+<span class="dimension-tag" th:text="|${dibuix.amplada} × ${dibuix.alcada} px|"></span>
+            <a class="button button-secondary button-small" th:href="@{/dibuixos/{id}/veureDibuix(id=${dibuix.id})}">Versions i permisos <span aria-hidden="true">↗</span></a>
+</div>
+</div>
+            <div class="editor-layout">
+                <section class="workspace-column" aria-label="Espai de dibuix">
+                    <div class="panel canvas-panel">
+                        <div class="tool-bar" id="tool-bar">
+                            <div class="field tool-mode">
+                                <label for="modo-de-dibujo">Eina</label>
+                                <select id="modo-de-dibujo" name="modo-de-dibujo">
+                                    <option value="">Tria una eina</option>
+                                    <option value="seleccionar">Seleccionar figura</option>
+                                    <option value="alzada">A mà alçada</option>
+                                    <option value="cercle">Cercle</option>
+                                    <option value="cuadrado">Quadrat</option>
+                                    <option value="triangulo">Triangle</option>
+                                    <option value="estrella7">Estrella de 7 puntes</option>
+                                </select>
+                            </div>
+                            <div class="field tool-color">
+                                <label for="color-set">Color</label>
+                                <input id="color-set" name="color-set" type="color">
+                            </div>
+                            <div class="field tool-size">
+                                <label for="mida">Mida</label>
+                                <input type="number" id="mida" name="mida" min="1" max="100" value="25">
+                            </div>
+                            <div class="field tool-fill">
+                                <label for="rellenado">Acabat</label>
+                                <select name="rellenado" id="rellenado">
+                                    <option value="no-rellenado">Tria un acabat</option>
+                                    <option value="si-rellenado">Amb farciment</option>
+                                    <option value="no-rellenado">Només contorn</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="canvas-topline">
+                            <span class="eyebrow">EL TEU LLENÇ</span>
+                            <div class="history-controls">
+                                <button type="button" id="deshacer" class="button button-secondary button-small" disabled>
+                                    <span aria-hidden="true">↶</span> Desfer
+                                </button>
+                                <button type="button" id="rehacer" class="button button-secondary button-small" disabled>
+                                    Refer <span aria-hidden="true">↷</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="canvas-viewport">
+                            <canvas id="canvasDibuix" th:attr="width=${dibuix.amplada},height=${dibuix.alcada},data-id=${dibuix.id},
+                            data-propietari=${dibuix.usernamePropietari},data-creacio=${dibuix.dataCreacio},
+                            data-modificacio=${dibuix.dataModificacio}" aria-label="Llenç de dibuix">
+                            </canvas>
+                        </div>
+                        <div class="canvas-caption">
+                            <span>Selecciona una figura per editar-la o arrossegar-la.</span>
+                            <span class="small-tag">DRAWINGS</span>
+                        </div>
+                    </div>
+                    <section class="panel history-panel">
+                        <div class="panel-heading">
+                            <h2>Historial de canvis</h2>
+                            <span class="small-tag">PAS A PAS</span>
+                        </div>
+                        <ul id="historialCambios" class="scrollableItems history-list"></ul>
+                    </section>
+                    <section class="panel save-panel">
+                        <div>
+                            <h2>Desa el teu progrés</h2>
+                            <p class="muted">Desament automàtic cada minut si hi ha canvis. La pàgina es recarrega després de desar. També pots guardar ara.</p>
+                        </div>
+                        <form id="guardarDibuix" th:action="@{/dibuixos/{id}/guardar(id=${dibuix.id})}" method="post">
+                            <input type="hidden" id="drawing" name="drawing" value="[]">
+                            <div class="field" th:if="${propietari}">
+                                <label for="mostrar">Visible a la galeria pública</label>
+                                <select id="mostrar" name="mostrar">
+                                    <option value="false" th:selected="${!dibuix.mostrar}">Privat / persones amb permís</option>
+                                    <option value="true" th:selected="${dibuix.mostrar}">Públic / visible a tothom</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="button button-primary">Guardar ara <span aria-hidden="true">↑</span></button>
+                        </form>
+                    </section>
+                </section>
+                <aside class="editor-sidebar">
+                    <section class="panel figures-panel">
+                        <div class="panel-heading">
+                            <h2>Figures</h2>
+                            <span class="small-tag">OBJECTES</span>
+                        </div>
+                        <p class="panel-description">Les formes que componen el teu dibuix.</p>
+                        <ul id="llistaFigures" class="scrollableItems figure-list"></ul>
+                        <div class="panel-footer">
+                            <button type="button" id="eliminarTodas" class="button button-danger button-full">Eliminar totes les figures</button>
+                        </div>
+                    </section>
+                    <section class="panel containerEditarFigura">
+                        <div class="panel-heading">
+                            <h2>Editar figura</h2>
+                        </div>
+                        <p id="nombre-figura" class="selected-name">Cap figura seleccionada</p>
+                        <div class="edit-fields">
+                            <div class="field">
+                                <label for="modificar-color">Color</label>
+                                <input id="modificar-color" type="color" value="#000000" disabled>
+                            </div>
+                            <div class="field">
+                                <label for="modificar-mida">Mida</label>
+                                <input id="modificar-mida" type="number" min="10" max="100" value="25" disabled>
+                            </div>
+                            <div class="field-row">
+                                <div class="field">
+                                    <label for="posicion-editable-X">Posició X</label>
+                                    <input id="posicion-editable-X" type="number" min="0" step="any" th:attr="max=${dibuix.amplada}" disabled>
+                                </div>
+                                <div class="field">
+                                    <label for="posicion-editable-Y">Posició Y</label>
+                                    <input id="posicion-editable-Y" type="number" min="0" step="any" th:attr="max=${dibuix.alcada}" disabled>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="modificar-relleno">Acabat</label>
+                                <select id="modificar-relleno" disabled>
+                                    <option value="true">Amb farciment</option>
+                                    <option value="false">Només contorn</option>
+                                </select>
+                            </div>
+                        </div>
+                    </section>
+                </aside>
+            </div>
+        </main>
+        <script id="drawingData" type="application/json" th:inline="javascript">
+            /*[[${dibuix.figures}]]*/ []
+        </script>
+        <script th:src="@{/js/almacenamiento.js}" defer>
+        </script>
+        <script th:src="@{/js/editor.js}" defer>
+        </script>
+    </body>
+</html>
