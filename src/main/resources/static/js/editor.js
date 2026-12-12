@@ -55,7 +55,8 @@ function seleccionarFigura(id, conShift) {
         idsSeleccionados.add(id);
     }
 
-    actualizarLista();
+    modificarColor.disabled = idsSeleccionados.size === 0;
+    pintarDibuix();
 }
 
 const listaHistorial = document.getElementById("historialCambios");
@@ -76,14 +77,12 @@ function pintarDibuix() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     for (const figura of figures) {
-        if (figura.tipus === "cercle") {
-            dibujarCirculo(ctx, figura);
-        } else if (figura.tipus === "cuadrado") {
-            dibujarCuadrado(ctx, figura);
-        } else if (figura.tipus === "triangulo") {
-            dibujarTriangulo(ctx, figura);
-        } else if (figura.tipus === "alzada") {
-            dibujarManoAlzada(ctx, figura);
+        dibujarFigura(figura);
+    }
+
+    for (const figura of figures) {
+        if (idsSeleccionados.has(figura.id)) {
+            dibujarContornoSeleccion(figura);
         }
     }
 
@@ -94,6 +93,34 @@ function pintarDibuix() {
 
     document.getElementById("rehacer").disabled =
         cambiosRehacer.length === 0;
+}
+
+function dibujarFigura(figura, contexto = ctx) {
+    if (figura.tipus === "cercle") {
+        dibujarCirculo(contexto, figura);
+    } else if (figura.tipus === "cuadrado") {
+        dibujarCuadrado(contexto, figura);
+    } else if (figura.tipus === "triangulo") {
+        dibujarTriangulo(contexto, figura);
+    } else if (figura.tipus === "alzada") {
+        dibujarManoAlzada(contexto, figura);
+    }
+}
+
+function dibujarContornoSeleccion(figura) {
+    const contorno = { ...figura, color: "#d0007a", omplert: false };
+
+    if (figura.tipus === "alzada") {
+        dibujarManoAlzada(ctx, contorno, 6);
+        dibujarManoAlzada(ctx, figura);
+        return;
+    }
+
+    ctx.save();
+    ctx.lineWidth = 3;
+    ctx.setLineDash([6, 4]);
+    dibujarFigura(contorno);
+    ctx.restore();
 }
 
 document.getElementById("guardarDibuix").addEventListener("submit", () => {
@@ -150,11 +177,12 @@ function aplicarAcabado(ctx, figura) {
     }
 }
 
-function dibujarManoAlzada(ctx, figura) {
+function dibujarManoAlzada(ctx, figura, ancho = 2) {
     if (figura.punts.length === 0) {
         return;
     }
 
+    ctx.lineWidth = ancho;
     ctx.save();
     ctx.strokeStyle = figura.color;
     ctx.fillStyle = figura.color;
@@ -198,6 +226,34 @@ function posicionEnCanvas(event) {
     };
 }
 
+function crearMiniatura(figura) {
+    const miniatura = document.createElement("canvas");
+    miniatura.width = 36;
+    miniatura.height = 36;
+    miniatura.setAttribute("aria-hidden", "true");
+
+    const contexto = miniatura.getContext("2d");
+    let radio = figura.tipus === "cuadrado" ? figura.mida / 2 : figura.mida;
+    radio = Math.max(3, radio);
+
+    if (figura.tipus === "alzada") {
+        for (const punto of figura.punts) {
+            radio = Math.max(radio, Math.abs(punto.x), Math.abs(punto.y));
+        }
+    }
+
+    const escala = 14 / radio;
+
+    contexto.translate(18, 18);
+    contexto.scale(escala, escala);
+    contexto.translate(-figura.x, -figura.y);
+    dibujarFigura(figura, contexto);
+
+    return miniatura;
+}
+
+let idCapaArrastrada = null;
+
 function actualizarLista() {
     llistaFigures.replaceChildren();
 
@@ -207,6 +263,48 @@ function actualizarLista() {
 
         const nombre = document.createElement("span");
         nombre.textContent = figura.nom + figura.id;
+
+        nombre.draggable = true;
+
+        nombre.addEventListener("dragstart", (event) => {
+            idCapaArrastrada = figura.id;
+            event.dataTransfer.effectAllowed = "move";
+            event.dataTransfer.setData("text/plain", String(figura.id));
+        });
+
+        nombre.addEventListener("dragend", () => {
+            idCapaArrastrada = null;
+        })
+
+        item.addEventListener("dragover", (event) => {
+            if (idCapaArrastrada !== null && idCapaArrastrada !== figura.id) {
+                event.preventDefault();
+                event.dataTransfer.dropEffect = "move";
+            }
+        });
+
+        item.addEventListener("drop", (event) => {
+            if (idCapaArrastrada === null || idCapaArrastrada === figura.id) {
+                return;
+            }
+
+            event.preventDefault();
+
+            const desde = figures.findIndex(actual => actual.id === idCapaArrastrada);
+            const hasta = figures.findIndex(actual => actual.id === figura.id);
+            idCapaArrastrada = null;
+
+            if (desde === -1 || hasta === -1) {
+                return;
+            }
+
+            const antes = JSON.stringify(figures);
+            const [figuraMovida] = figures.splice(desde, 1);
+            figures.splice(hasta, 0, figuraMovida);
+
+            registrarCambio(antes, "Se ha cambiado el orden de las capas");
+            pintarDibuix();
+        });
 
         const botonEditar = document.createElement("button");
         botonEditar.type = "button";
@@ -256,7 +354,7 @@ function actualizarLista() {
             }
         });
 
-        item.append(nombre, botonEditar, botonEliminar);
+        item.append(crearMiniatura(figura), nombre, botonEditar, botonEliminar);
         llistaFigures.append(item);
     }
 }
@@ -280,6 +378,13 @@ function terminarEdicion(campo) {
 
     delete campo.dataset.estadoAnterior;
     delete campo.dataset.parametroModificado;
+
+    if (campo === modificarColor) {
+        if (antes !== undefined && parametro === "color") {
+            registrarCambio(antes, "Se ha cambiado el color de la selección");
+        }
+        return;
+    }
 
     const figura = figures.find(
         actual => actual.id === idFiguraSeleccionada
@@ -405,6 +510,22 @@ function contienePunto(figura, x, y) {
 }
 
 function actualizarFigura(event) {
+
+    const campo = event.currentTarget;
+
+    if (campo === modificarColor) {
+    for (const figura of figures) {
+        if (idsSeleccionados.has(figura.id)) {
+            figura.color = campo.value;
+        }
+    }
+
+    campo.dataset.parametroModificado = "color";
+    guardarFigurasLocal(figures);
+    pintarDibuix();
+    return;
+}
+
     const figura = figures.find(
         actual => actual.id === idFiguraSeleccionada
     );
@@ -413,14 +534,9 @@ function actualizarFigura(event) {
         return;
     }
 
-    const campo = event.currentTarget;
-
     let parametroModificado = "";
 
-    if (campo === modificarColor) {
-        figura.color = campo.value;
-        parametroModificado = "color";
-    } else if (campo === modificarRelleno) {
+    if (campo === modificarRelleno) {
         figura.omplert = campo.value === "true";
         parametroModificado = "relleno";
     } else {
@@ -659,8 +775,103 @@ document.getElementById("eliminarTodas").addEventListener("click", () => {
     pintarDibuix();
 });
 
+function eliminarSeleccion() {
+    if (idsSeleccionados.size === 0 || punteroActivo !== null) {
+        return;
+    }
+
+    const antes = JSON.stringify(figures);
+
+    for (let i = figures.length - 1; i >= 0; i--) {
+        if (idsSeleccionados.has(figures[i].id)) {
+            figures.splice(i, 1);
+        }
+    }
+
+    idsSeleccionados.clear();
+    idFiguraSeleccionada = null;
+    nombreFigura.textContent = "Ninguna seleccionada";
+
+    for (const campo of camposEdicion) {
+        campo.disabled = true;
+    }
+
+    registrarCambio(antes, "Se han eliminado las figuras seleccionadas");
+    pintarDibuix();
+}
+
+document.getElementById("eliminarSeleccion").addEventListener("click", eliminarSeleccion);
+
+document.getElementById("recortarFiguras").addEventListener("click", () => {
+        if (copiarSeleccion()) {
+            eliminarSeleccion();
+        }
+});
+
+let figurasCopiadas = [];
+
+const botonPegar = document.getElementById("pegarFiguras");
+
+function copiarSeleccion() {
+    const seleccion = figures.filter(figura => idsSeleccionados.has(figura.id));
+
+    if (seleccion.length === 0 || punteroActivo !== null) {
+        return false;
+    }
+
+    figurasCopiadas = structuredClone(seleccion);
+    botonPegar.disabled = false;
+    return true;
+}
+
+document.getElementById("copiarFiguras").addEventListener("click", copiarSeleccion);
+
+function insertarCopias(origen, accion) {
+    if (origen.length === 0 || punteroActivo !== null) {
+        return;
+    }
+
+    const antes = JSON.stringify(figures);
+    const copias = structuredClone(origen);
+
+    for (const figura of copias) {
+        figura.id = seguentId++;
+        figura.x += 15;
+        figura.y += 15;
+        figures.push(figura);
+    }
+
+    registrarCambio(antes, `${accion}: ${copias.length}`);
+    pintarDibuix();
+}
+
+botonPegar.addEventListener("click", () => {
+    insertarCopias(figurasCopiadas, "Figuras pegadas");
+});
+
+document.getElementById("duplicarFiguras").addEventListener("click", () => {
+    const seleccion = figures.filter(figura => idsSeleccionados.has(figura.id));
+    insertarCopias(seleccion, "Figuras duplicadas");
+});
+
 canvas.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) {
+        return;
+    }
+
+    if (selectorModo.value === "comptagotes") {
+    const posicion = posicionEnCanvas(event);
+
+        for (let i = figures.length - 1; i >= 0; i--) {
+            const figura = figures[i];
+
+            if (contienePunto(figura, posicion.x, posicion.y)) {
+                selectorColor.value = figura.color;
+                guardarConfiguracionEditor();
+                break;
+            }
+        }
+
         return;
     }
 
@@ -671,23 +882,23 @@ canvas.addEventListener("pointerdown", (event) => {
             const figura = figures[i];
 
             if (contienePunto(figura, posicion.x, posicion.y)) {
-                seleccionarFigura(figura.id, event.shiftKey);
-
                 if (event.shiftKey) {
+                    seleccionarFigura(figura.id, true);
                     return;
                 }
 
+                if (!idsSeleccionados.has(figura.id)) {
+                    seleccionarFigura(figura.id, false);
+                }
+
                 figuraArrastrada = figura;
-
                 ponerInformacionParaEditar(figura.id);
-
                 estadoAntesArrastre = JSON.stringify(figures);
 
-                posicionInicialX = figura.x;
-                posicionInicialY = figura.y;
-
-                desplazamientoX = posicion.x - figura.x;
-                desplazamientoY = posicion.y - figura.y;
+                origenArrastre = posicion;
+                posicionesIniciales = figures
+                    .filter(actual => idsSeleccionados.has(actual.id))
+                    .map(actual => ({ figura: actual, x: actual.x, y: actual.y }));
 
                 punteroActivo = event.pointerId;
 
@@ -735,8 +946,13 @@ canvas.addEventListener("pointermove", (event) => {
     if (figuraArrastrada !== null) {
         const posicion = posicionEnCanvas(event);
 
-        figuraArrastrada.x = posicion.x - desplazamientoX;
-        figuraArrastrada.y = posicion.y - desplazamientoY;
+        const dx = posicion.x - origenArrastre.x;
+        const dy = posicion.y - origenArrastre.y;
+
+        for (const inicial of posicionesIniciales) {
+            inicial.figura.x = inicial.x + dx;
+            inicial.figura.y = inicial.y + dy;
+        }
 
         modificarX.value = figuraArrastrada.x;
         modificarY.value = figuraArrastrada.y;
@@ -766,20 +982,14 @@ canvas.addEventListener("pointerup", (event) => {
     }
 
     if (figuraArrastrada !== null) {
-        const posicionFinalX = figuraArrastrada.x;
-        const posicionFinalY = figuraArrastrada.y;
-
-        if (posicionInicialX !== posicionFinalX
-                || posicionInicialY !== posicionFinalY) {
-            registrarCambio(
-                estadoAntesArrastre,
-                `Se ha movido ${figuraArrastrada.nom} ${figuraArrastrada.id}: `
-                + `de (${posicionInicialX}, ${posicionInicialY}) `
-                + `a (${posicionFinalX}, ${posicionFinalY})`
-            );
-        }
+        registrarCambio(
+            estadoAntesArrastre,
+                `Figuras movidas: ${posicionesIniciales.length}`
+        );
 
         figuraArrastrada = null;
+        origenArrastre = null;
+        posicionesIniciales = [];
         punteroActivo = null;
 
         pintarDibuix();
@@ -923,4 +1133,4 @@ setInterval(() => {
     }
 
     formularioAutoguardado.requestSubmit();
-}, 60000);
+}, 10000);

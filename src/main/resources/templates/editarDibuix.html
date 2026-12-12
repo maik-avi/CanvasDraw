@@ -35,7 +35,7 @@
                                     <option value="cercle">Cercle</option>
                                     <option value="cuadrado">Quadrat</option>
                                     <option value="triangulo">Triangle</option>
-                                    <option value="estrella7">Estrella de 7 puntes</option>
+                                    <option value="comptagotes">Comptagotes</option>
                                 </select>
                             </div>
                             <div class="field tool-color">
@@ -111,7 +111,29 @@
                         <p class="panel-description">Les formes que componen el teu dibuix.</p>
                         <ul id="llistaFigures" class="scrollableItems figure-list"></ul>
                         <div class="panel-footer">
-                            <button type="button" id="eliminarTodas" class="button button-danger button-full">Eliminar totes les figures</button>
+                            <button type="button" id="eliminarTodas" class="button button-danger button-full">
+                                Eliminar totes les figures
+                            </button>
+
+                            <button type="button" id="eliminarSeleccion" class="button button-danger">
+                                Eliminar les figures seleccionades
+                            </button>
+
+                            <button type="button" id="copiarFiguras" class="button button-secondary">
+                                Copiar
+                            </button>
+
+                            <button type="button" id="pegarFiguras" class="button button-secondary" disabled>
+                                Enganxar
+                            </button>
+
+                            <button type="button" id="recortarFiguras" class="button button-secondary">
+                                Retallar
+                            </button>
+
+                            <button type="button" id="duplicarFiguras" class="button button-secondary">
+                                Duplicar
+                            </button>
                         </div>
                     </section>
                     <section class="panel containerEditarFigura">
