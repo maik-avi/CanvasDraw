@@ -42,6 +42,8 @@
                                 <label for="color-set">Color</label>
                                 <input id="color-set" name="color-set" type="color">
                             </div>
+
+                            <div id="coloresRecientes" class="colores-recientes" role="group" aria-label="Colors recents"></div>
                             <div class="field tool-size">
                                 <label for="mida">Mida</label>
                                 <input type="number" id="mida" name="mida" min="1" max="100" value="25">
@@ -100,6 +102,20 @@
                             </div>
                             <button type="submit" class="button button-primary">Guardar ara <span aria-hidden="true">↑</span></button>
                         </form>
+
+                        <button type="button" id="exportarJson" class="button button-secondary">
+                            Exportar JSON
+                        </button>
+
+                        <button type="button" id="importarJson" class="button button-secondary">
+                            Importar JSON
+                        </button>
+                        <input type="file" id="archivoJson" accept=".json,application/json" hidden>
+                        
+                        <button type="button" id="exportarSvg" class="button button-secondary">
+                            Exportar SVG
+                        </button>
+
                     </section>
                 </section>
                 <aside class="editor-sidebar">

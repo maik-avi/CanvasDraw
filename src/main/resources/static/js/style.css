@@ -1332,3 +1332,17 @@ input[type="radio"], input[type="checkbox"] { width: 16px; height: 16px; min-wid
 @media (prefers-reduced-motion: reduce) {
     .drawing-card { transition: none; }
 }
+
+.colores-recientes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.colores-recientes button {
+    width: 28px;
+    height: 28px;
+    border: 1px solid #666;
+    border-radius: 4px;
+    cursor: pointer;
+}
