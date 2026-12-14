@@ -1346,3 +1346,8 @@ input[type="radio"], input[type="checkbox"] { width: 16px; height: 16px; min-wid
     border-radius: 4px;
     cursor: pointer;
 }
+
+.editor-page #canvasDibuix {
+    max-width: 100%;
+    height: auto;
+}

@@ -219,10 +219,14 @@ function dibujarManoAlzada(ctx, figura, ancho = 2) {
 
 function posicionEnCanvas(event) {
     const rect = canvas.getBoundingClientRect();
+    const bordeX = canvas.clientLeft;
+    const bordeY = canvas.clientTop;
+    const anchoVisible = rect.width - 2 * bordeX;
+    const altoVisible = rect.height - 2 * bordeY;
 
     return {
-        x: (event.clientX - rect.left) * canvas.width / rect.width,
-        y: (event.clientY - rect.top) * canvas.height / rect.height
+        x: (event.clientX - rect.left - bordeX) * canvas.width / anchoVisible,
+        y: (event.clientY - rect.top - bordeY) * canvas.height / altoVisible
     };
 }
 
@@ -1304,14 +1308,8 @@ canvas.addEventListener("click", (event) => {
         return;
     }
 
-    const rect = canvas.getBoundingClientRect();
-
-    const x = (event.clientX - rect.left)
-        * canvas.width / rect.width;
-
-    const y = (event.clientY - rect.top)
-        * canvas.height / rect.height;
-
+    const { x, y } = posicionEnCanvas(event);
+    
     const nuevaFigura = {
         id: seguentId++,
         nom: nombresFiguras[tipus],
