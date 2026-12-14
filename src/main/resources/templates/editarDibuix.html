@@ -187,6 +187,22 @@
                     </section>
                 </aside>
             </div>
+
+            <dialog id="ayudaAtajos" aria-labelledby="tituloAyudaAtajos">
+                <h2 id="tituloAyudaAtajos">Dreceres de teclat</h2>
+                <ul>
+                    <li><kbd>Supr</kbd> · Eliminar les figures seleccionades</li>
+                    <li><kbd>Ctrl+C</kbd> · Copiar</li>
+                    <li><kbd>Ctrl+V</kbd> · Enganxar</li>
+                    <li><kbd>Ctrl+D</kbd> · Duplicar</li>
+                    <li><kbd>↑ ↓ ← →</kbd> · Moure la selecció un píxel</li>
+                    <li><kbd>?</kbd> · Obrir aquesta ajuda</li>
+                </ul>
+
+                <form method="dialog">
+                    <button type="submit" class="button button-secondary">Tancar</button>
+                </form>
+            </dialog>
         </main>
         <script id="drawingData" type="application/json" th:inline="javascript">
             /*[[${dibuix.figures}]]*/ []
@@ -195,5 +211,7 @@
         </script>
         <script th:src="@{/js/editor.js}" defer>
         </script>
+
+        
     </body>
 </html>
