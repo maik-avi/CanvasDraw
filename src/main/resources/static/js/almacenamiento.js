@@ -9,7 +9,7 @@ function obtenerClaveDibujo() {
     ]);
 }
 
-function guardarFigurasLocal(figuras) {
+export function guardarFigurasLocal(figuras) {
     try {
         localStorage.setItem(
             obtenerClaveDibujo(),
@@ -20,7 +20,7 @@ function guardarFigurasLocal(figuras) {
     }
 }
 
-function recuperarFigurasLocal(figurasServidor) {
+export function recuperarFigurasLocal(figurasServidor) {
     try {
         const contenido = localStorage.getItem(obtenerClaveDibujo());
     
@@ -42,7 +42,7 @@ function recuperarFigurasLocal(figurasServidor) {
     }
 }
 
-function guardarConfiguracionLocal(configuracion) {
+export function guardarConfiguracionLocal(configuracion) {
     try {
         localStorage.setItem(
             obtenerClaveDibujo() + "-configuracion",
@@ -53,7 +53,7 @@ function guardarConfiguracionLocal(configuracion) {
     }
 }
 
-function recuperarConfiguracionLocal() {
+export function recuperarConfiguracionLocal() {
     try {
         const contenido = localStorage.getItem(
             obtenerClaveDibujo() + "-configuracion"
@@ -66,7 +66,7 @@ function recuperarConfiguracionLocal() {
     }
 }
 
-function guardarHistorialLocal(estado) {
+export function guardarHistorialLocal(estado) {
     try {
         localStorage.setItem( 
             obtenerClaveDibujo() + "-historial",
@@ -77,7 +77,7 @@ function guardarHistorialLocal(estado) {
     }
 }
 
-function recuperarHistorialLocal() {
+export function recuperarHistorialLocal() {
     try {
         const contenido = localStorage.getItem(
             obtenerClaveDibujo() + "-historial"

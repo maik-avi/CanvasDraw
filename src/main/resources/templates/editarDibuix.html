@@ -207,10 +207,7 @@
         <script id="drawingData" type="application/json" th:inline="javascript">
             /*[[${dibuix.figures}]]*/ []
         </script>
-        <script th:src="@{/js/almacenamiento.js}" defer>
-        </script>
-        <script th:src="@{/js/editor.js}" defer>
-        </script>
+        <script type="module" th:src="@{/js/editor.js}"></script>
 
         
     </body>
